@@ -1,0 +1,39 @@
+openapi: 3.0.3
+info:
+  title: YouTube Channel Uploads
+  version: 1.0.0
+  description: |
+    Public Atom feeds for YouTube channel uploads. No authentication required.
+    One feed per channel returns up to 15 most recent videos.
+
+    The feed is Atom 1.0 with the media: namespace (Yahoo Media RSS extension)
+    used for media:description and media:thumbnail. Standard atom <summary>
+    is not populated by YouTube; the description lives in media:group/media:description.
+servers:
+  - url: https://www.youtube.com
+paths:
+  /feeds/videos.xml:
+    get:
+      operationId: feed_get
+      summary: Fetch a channel's uploads feed
+      description: |
+        Returns up to 15 recent uploads for the given channel as an Atom feed.
+        The channel_id must be a canonical YouTube channel id (UC...).
+      parameters:
+        - name: channel_id
+          in: query
+          required: true
+          description: Canonical YouTube channel id (starts with "UC", 24 chars total).
+          schema:
+            type: string
+            pattern: "^UC[A-Za-z0-9_-]{22}$"
+            example: UC2ojq-nuP8ceeHqiroeKhBA
+      responses:
+        "200":
+          description: Atom feed with up to 15 recent video entries.
+          content:
+            application/atom+xml:
+              schema:
+                type: string
+        "404":
+          description: Channel id not found.
